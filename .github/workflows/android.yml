@@ -1,3 +1,4 @@
+
 name: Build VIBE Neon MTA SA
 
 on:
@@ -8,17 +9,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout VIBE-MTA wrapper repository
+      - name: Checkout VIBE-MTA repository
         uses: actions/checkout@v4
 
       - name: Extract launcher ZIP
         run: |
-          unzip -q Logs.zip -d project
+          unzip -q "VIBE MATA BR90L.zip" -d project
           test -f project/gradlew
           test -f project/app/src/main/cpp/CMakeLists.txt
 
-      - name: Checkout Neon transport required by CMake
+      - name: Checkout Neon Transport
         uses: actions/checkout@v4
         with:
           repository: samuk190/san-andreas-online
@@ -36,7 +38,7 @@ jobs:
         with:
           go-version-file: san-andreas-online/Shared/transport/go.mod
 
-      - name: Build debug APK
+      - name: Build Debug APK
         working-directory: project
         run: |
           chmod +x ./gradlew
