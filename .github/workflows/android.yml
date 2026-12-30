@@ -1,4 +1,3 @@
-
 name: Build VIBE Neon MTA SA
 
 on:
@@ -9,42 +8,43 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout launcher
+      - name: Checkout VIBE-MTA wrapper repository
         uses: actions/checkout@v4
 
-      - name: Extract launcher project
+      - name: Extract launcher ZIP
         run: |
           unzip -q Logs.zip -d project
-          find project -name gradlew -type f
+          test -f project/gradlew
+          test -f project/app/src/main/cpp/CMakeLists.txt
 
-      - name: Checkout Neon Transport
+      - name: Checkout Neon transport required by CMake
         uses: actions/checkout@v4
         with:
           repository: samuk190/san-andreas-online
           ref: docs/android-stock-verification-118
           path: san-andreas-online
 
-      - name: Setup Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Go
+      - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version-file: san-andreas-online/Shared/transport/go.mod
 
-      - name: Build APK
+      - name: Build debug APK
+        working-directory: project
         run: |
-          chmod +x $(find project -name gradlew -type f | head -1)
-          cd "$(dirname "$(find project -name gradlew -type f | head -1)")"
-          ./gradlew assembleDebug
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: VIBE-Neon-MTA-SA
-          path: project/**/app/build/outputs/apk/debug/*.apk
+          name: VIBE-Neon-MTA-SA-debug
+          path: project/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
