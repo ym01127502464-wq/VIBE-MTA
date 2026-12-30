@@ -11,19 +11,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout launcher
         uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Extract launcher project
         run: |
           unzip -q Logs.zip -d project
           find project -name gradlew -type f
+
+      - name: Checkout Neon Transport
+        uses: actions/checkout@v4
+        with:
+          repository: samuk190/san-andreas-online
+          ref: docs/android-stock-verification-118
+          path: san-andreas-online
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: san-andreas-online/Shared/transport/go.mod
 
       - name: Build APK
         run: |
